@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Agriculture Dashboard</title>
+  <style>
+    body {
+      font-family: 'Segoe UI', sans-serif;
+      margin: 0;
+      padding: 0;
+      background-color: #f2f9f1;
+    }
+
+    header {
+      background-color: #4caf50;
+      color: white;
+      padding: 20px;
+      text-align: center;
+    }
+
+    main {
+      padding: 20px;
+    }
+
+    .dashboard {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-around;
+      margin-bottom: 30px;
+    }
+
+    .card {
+      background: white;
+      padding: 20px;
+      margin: 10px;
+      border-radius: 8px;
+      width: 220px;
+      text-align: center;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+
+    .card h2 {
+      color: #388e3c;
+      font-size: 2em;
+      margin: 10px 0;
+    }
+
+    form {
+      background: white;
+      padding: 20px;
+      max-width: 500px;
+      margin: 0 auto 30px auto;
+      border-radius: 8px;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+
+    form input, form select, form button {
+      width: 100%;
+      padding: 10px;
+      margin-top: 10px;
+      font-size: 1em;
+      border: 1px solid #ccc;
+      border-radius: 4px;
+    }
+
+    form button {
+      background-color: #4caf50;
+      color: white;
+      border: none;
+      cursor: pointer;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      background: white;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+    }
+
+    th, td {
+      padding: 12px;
+      border: 1px solid #ddd;
+      text-align: left;
+    }
+
+    th {
+      background-color: #66bb6a;
+      color: white;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <h1>Agriculture Dashboard</h1>
+</header>
+
+<main>
+
+  <section class="dashboard">
+    <div class="card">
+      <h2 id="total-crops">0</h2>
+      <p>Total Crops</p>
+    </div>
+    <div class="card">
+      <h2 id="total-quantity">0</h2>
+      <p>Total Quantity (kg)</p>
+    </div>
+    <div class="card">
+      <h2 id="top-type">N/A</h2>
+      <p>Top Crop Type</p>
+    </div>
+  </section>
+
+  <form id="cropForm">
+    <h2>Add Crop</h2>
+    <input type="text" id="cropName" placeholder="Crop Name" required />
+    <input type="number" id="quantity" placeholder="Quantity (kg)" required min="1" />
+    <select id="cropType" required>
+      <option value="">Select Crop Type</option>
+      <option value="Grain">Grain</option>
+      <option value="Vegetable">Vegetable</option>
+      <option value="Fruit">Fruit</option>
+      <option value="Legume">Legume</option>
+      <option value="Oilseed">Oilseed</option>
+    </select>
+    <button type="submit">Add Crop</button>
+  </form>
+
+  <h2>Crop Inventory</h2>
+  <table id="cropTable">
+    <thead>
+      <tr>
+        <th>Crop Name</th>
+        <th>Quantity (kg)</th>
+        <th>Type</th>
+      </tr>
+    </thead>
+    <tbody>
+      <!-- Rows will be added here dynamically -->
+    </tbody>
+  </table>
+
+</main>
+
+<script>
+  const cropForm = document.getElementById('cropForm');
+  const cropTable = document.getElementById('cropTable').getElementsByTagName('tbody')[0];
+  const totalCrops = document.getElementById('total-crops');
+  const totalQuantity = document.getElementById('total-quantity');
+  const topType = document.getElementById('top-type');
+
+  let cropList = [];
+
+  cropForm.addEventListener('submit', function(e) {
+    e.preventDefault();
+
+    const name = document.getElementById('cropName').value.trim();
+    const quantity = parseInt(document.getElementById('quantity').value);
+    const type = document.getElementById('cropType').value;
+
+    if (name && quantity > 0 && type) {
+      const crop = { name, quantity, type };
+      cropList.push(crop);
+      updateTable();
+      updateDashboard();
+      cropForm.reset();
+    } else {
+      alert('Please fill all fields correctly.');
+    }
+  });
+
+  function updateTable() {
+    cropTable.innerHTML = '';
+    cropList.forEach(item => {
+      const row = cropTable.insertRow();
+      row.insertCell(0).innerText = item.name;
+      row.insertCell(1).innerText = item.quantity;
+      row.insertCell(2).innerText = item.type;
+    });
+  }
+
+  function updateDashboard() {
+    totalCrops.innerText = cropList.length;
+    const totalQty = cropList.reduce((sum, item) => sum + item.quantity, 0);
+    totalQuantity.innerText = totalQty;
+
+    const typeCount = {};
+    cropList.forEach(item => {
+      typeCount[item.type] = (typeCount[item.type] || 0) + 1;
+    });
+
+    let maxCount = 0;
+    let top = 'N/A';
+    for (let type in typeCount) {
+      if (typeCount[type] > maxCount) {
+        maxCount = typeCount[type];
+        top = type;
+      }
+    }
+
+    topType.innerText = top;
+  }
+</script>
+
+</body>
+</html>
